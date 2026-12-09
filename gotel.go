@@ -91,7 +91,7 @@ func (t *Telemetry) LogInfo(args ...any) {
 	t.log.Info(args...)
 }
 
-// LogErrorln logs a message and then calls os.Exit(1).
+// LogErrorln logs a message at the error level.
 func (t *Telemetry) LogErrorln(args ...any) {
 	t.log.Errorln(args...)
 }
