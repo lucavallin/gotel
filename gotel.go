@@ -74,17 +74,40 @@ func (t *Telemetry) GetServiceName() string {
 	return t.cfg.ServiceName
 }
 
-// LogInfo logs a message at the info level.
+// LogInfo logs a message at the info level. The arguments are formatted like
+// fmt.Sprint: spaces are added between them when neither is a string.
 func (t *Telemetry) LogInfo(args ...any) {
 	t.log.Info(args...)
 }
 
-// LogErrorln logs a message at the error level.
+// LogError logs a message at the error level. The arguments are formatted like
+// fmt.Sprint: spaces are added between them when neither is a string.
+func (t *Telemetry) LogError(args ...any) {
+	t.log.Error(args...)
+}
+
+// LogFatal logs a message at the fatal level and then calls os.Exit(1). The
+// arguments are formatted like fmt.Sprint: spaces are added between them when
+// neither is a string.
+func (t *Telemetry) LogFatal(args ...any) {
+	t.log.Fatal(args...)
+}
+
+// LogErrorln logs a message at the error level. The arguments are formatted
+// like fmt.Sprintln: spaces are always added between them.
+//
+// Deprecated: Use [Telemetry.LogError]. It formats the arguments like
+// fmt.Sprint, so add spaces to string arguments where needed.
 func (t *Telemetry) LogErrorln(args ...any) {
 	t.log.Errorln(args...)
 }
 
-// LogFatalln logs a message and then calls os.Exit(1).
+// LogFatalln logs a message at the fatal level and then calls os.Exit(1). The
+// arguments are formatted like fmt.Sprintln: spaces are always added between
+// them.
+//
+// Deprecated: Use [Telemetry.LogFatal]. It formats the arguments like
+// fmt.Sprint, so add spaces to string arguments where needed.
 func (t *Telemetry) LogFatalln(args ...any) {
 	t.log.Fatalln(args...)
 }

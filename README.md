@@ -62,6 +62,8 @@ func main() {
 }
 ```
 
+`LogInfo`, `LogError`, and `LogFatal` log at the info, error, and fatal level, formatting their arguments like `fmt.Sprint`; `LogFatal` then calls `os.Exit(1)`. `LogErrorln` and `LogFatalln` are deprecated in favor of `LogError` and `LogFatal`. The deprecated methods format like `fmt.Sprintln`, which always puts spaces between arguments, so add spaces to string arguments when you switch: `LogErrorln("failed:", err)` becomes `LogError("failed: ", err)`.
+
 `gotel` also provides middleware for `gin`, which can be used to instrument your web applications. If you use your own interface as above, add the middleware methods to it (`LogRequest() gin.HandlerFunc`, `MeterRequestDuration() gin.HandlerFunc`, `MeterRequestsInFlight() gin.HandlerFunc`). Here is an example:
 
 ```go

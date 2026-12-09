@@ -18,6 +18,8 @@ import (
 type telemetry interface {
 	GetServiceName() string
 	LogInfo(args ...any)
+	LogError(args ...any)
+	LogFatal(args ...any)
 	LogErrorln(args ...any)
 	LogFatalln(args ...any)
 	MeterInt64Histogram(metric gotel.Metric) (otelmetric.Int64Histogram, error)
@@ -51,6 +53,7 @@ func TestNewNoopTelemetry(t *testing.T) {
 	// Test logging (should not panic)
 	assert.NotPanics(t, func() {
 		noop.LogInfo("test")
+		noop.LogError("test")
 		noop.LogErrorln("test")
 	})
 
@@ -79,4 +82,36 @@ func TestNewNoopTelemetry(t *testing.T) {
 	noop.LogRequest()(c)
 	noop.MeterRequestDuration()(c)
 	noop.MeterRequestsInFlight()(c)
+}
+
+func TestNoopTelemetry_LogFatal(t *testing.T) {
+	tests := []struct {
+		name string
+		log  func(noop *gotel.NoopTelemetry)
+	}{
+		{
+			name: "LogFatal",
+			log:  func(noop *gotel.NoopTelemetry) { noop.LogFatal("msg") },
+		},
+		{
+			name: "deprecated LogFatalln",
+			log:  func(noop *gotel.NoopTelemetry) { noop.LogFatalln("msg") },
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			if inChild() {
+				noop, err := gotel.NewNoopTelemetry(gotel.Config{})
+				require.NoError(t, err)
+				tt.log(noop)
+
+				return
+			}
+
+			out, exitCode := runInChild(t)
+			assert.Equal(t, 1, exitCode, "child output:\n%s", out)
+			assert.Empty(t, logEntries(out))
+		})
+	}
 }

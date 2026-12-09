@@ -26,10 +26,22 @@ func (t *NoopTelemetry) GetServiceName() string { return t.serviceName }
 // LogInfo logs nothing.
 func (t *NoopTelemetry) LogInfo(args ...any) {}
 
+// LogError logs nothing.
+func (t *NoopTelemetry) LogError(args ...any) {}
+
+// LogFatal logs nothing, then calls os.Exit(1).
+func (t *NoopTelemetry) LogFatal(args ...any) {
+	os.Exit(1)
+}
+
 // LogErrorln logs nothing.
+//
+// Deprecated: Use [NoopTelemetry.LogError].
 func (t *NoopTelemetry) LogErrorln(args ...any) {}
 
-// LogFatalln logs nothing, then exits.
+// LogFatalln logs nothing, then calls os.Exit(1).
+//
+// Deprecated: Use [NoopTelemetry.LogFatal].
 func (t *NoopTelemetry) LogFatalln(args ...any) {
 	os.Exit(1)
 }
