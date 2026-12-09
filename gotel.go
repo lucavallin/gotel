@@ -5,7 +5,6 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/gin-gonic/gin"
 	"go.opentelemetry.io/contrib/bridges/otelzap"
 	otelmetric "go.opentelemetry.io/otel/metric"
 	"go.opentelemetry.io/otel/sdk/log"
@@ -16,22 +15,11 @@ import (
 	"go.uber.org/zap/zapcore"
 )
 
-// TelemetryProvider is an interface for the telemetry provider.
-type TelemetryProvider interface {
-	GetServiceName() string
-	LogInfo(args ...any)
-	LogErrorln(args ...any)
-	LogFatalln(args ...any)
-	MeterInt64Histogram(metric Metric) (otelmetric.Int64Histogram, error)
-	MeterInt64UpDownCounter(metric Metric) (otelmetric.Int64UpDownCounter, error)
-	TraceStart(ctx context.Context, name string) (context.Context, oteltrace.Span)
-	LogRequest() gin.HandlerFunc
-	MeterRequestDuration() gin.HandlerFunc
-	MeterRequestsInFlight() gin.HandlerFunc
-	Shutdown(ctx context.Context)
-}
-
 // Telemetry is a wrapper around the OpenTelemetry logger, meter, and tracer.
+//
+// gotel does not export an interface for Telemetry. Code that wants to switch
+// between Telemetry and [NoopTelemetry] should declare an interface with the
+// methods it uses: both types satisfy it.
 type Telemetry struct {
 	lp     *log.LoggerProvider
 	mp     *metric.MeterProvider

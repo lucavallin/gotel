@@ -8,6 +8,30 @@ import (
 	"github.com/lucavallin/gotel"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
+	otelmetric "go.opentelemetry.io/otel/metric"
+	oteltrace "go.opentelemetry.io/otel/trace"
+)
+
+// telemetry is the method set shared by Telemetry and NoopTelemetry. gotel
+// does not export it (callers declare the subset they use), but NoopTelemetry
+// must remain a drop-in replacement for Telemetry.
+type telemetry interface {
+	GetServiceName() string
+	LogInfo(args ...any)
+	LogErrorln(args ...any)
+	LogFatalln(args ...any)
+	MeterInt64Histogram(metric gotel.Metric) (otelmetric.Int64Histogram, error)
+	MeterInt64UpDownCounter(metric gotel.Metric) (otelmetric.Int64UpDownCounter, error)
+	TraceStart(ctx context.Context, name string) (context.Context, oteltrace.Span)
+	LogRequest() gin.HandlerFunc
+	MeterRequestDuration() gin.HandlerFunc
+	MeterRequestsInFlight() gin.HandlerFunc
+	Shutdown(ctx context.Context)
+}
+
+var (
+	_ telemetry = (*gotel.Telemetry)(nil)
+	_ telemetry = (*gotel.NoopTelemetry)(nil)
 )
 
 func TestNewNoopTelemetry(t *testing.T) {

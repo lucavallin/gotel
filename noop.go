@@ -9,7 +9,8 @@ import (
 	"go.opentelemetry.io/otel/trace"
 )
 
-// NoopTelemetry is a no-op implementation of the TelemetryProvider interface.
+// NoopTelemetry is a drop-in replacement for [Telemetry] that discards logs,
+// metrics, and traces. It has the same methods as Telemetry.
 type NoopTelemetry struct {
 	serviceName string
 }
