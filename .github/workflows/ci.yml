@@ -9,18 +9,25 @@ on:
   pull_request:
     branches: ["main"]
 
+permissions:
+  contents: read
+
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: extractions/setup-just@v2
+      - uses: extractions/setup-just@v4
 
       - name: Set up Go
-        uses: actions/setup-go@v4
+        uses: actions/setup-go@v7
         with:
-          go-version-file: go.mod
+          # go.mod pins go 1.26.0 as the minimum, and setup-go would install
+          # exactly that; the tools `just deps` installs at @latest need a
+          # newer 1.26 patch, so take the latest one.
+          go-version: "1.26"
+          check-latest: true
 
       - name: Install dependencies
         run: just deps
