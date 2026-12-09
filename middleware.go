@@ -24,7 +24,7 @@ func (t *Telemetry) MeterRequestDuration() gin.HandlerFunc {
 	// init metric, here we are using histogram for capturing request duration
 	histogram, err := t.MeterInt64Histogram(MetricRequestDurationMillis)
 	if err != nil {
-		t.LogFatalln(fmt.Errorf("failed to create histogram: %w", err))
+		t.LogFatal(fmt.Errorf("failed to create histogram: %w", err))
 	}
 
 	return func(c *gin.Context) {
@@ -51,7 +51,7 @@ func (t *Telemetry) MeterRequestsInFlight() gin.HandlerFunc {
 	// init metric, here we are using counter for capturing request in flight
 	counter, err := t.MeterInt64UpDownCounter(MetricRequestsInFlight)
 	if err != nil {
-		t.LogFatalln(fmt.Errorf("failed to create counter: %w", err))
+		t.LogFatal(fmt.Errorf("failed to create counter: %w", err))
 	}
 
 	return func(c *gin.Context) {

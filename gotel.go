@@ -5,7 +5,6 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/gin-gonic/gin"
 	"go.opentelemetry.io/contrib/bridges/otelzap"
 	otelmetric "go.opentelemetry.io/otel/metric"
 	"go.opentelemetry.io/otel/sdk/log"
@@ -16,22 +15,11 @@ import (
 	"go.uber.org/zap/zapcore"
 )
 
-// TelemetryProvider is an interface for the telemetry provider.
-type TelemetryProvider interface {
-	GetServiceName() string
-	LogInfo(args ...any)
-	LogErrorln(args ...any)
-	LogFatalln(args ...any)
-	MeterInt64Histogram(metric Metric) (otelmetric.Int64Histogram, error)
-	MeterInt64UpDownCounter(metric Metric) (otelmetric.Int64UpDownCounter, error)
-	TraceStart(ctx context.Context, name string) (context.Context, oteltrace.Span)
-	LogRequest() gin.HandlerFunc
-	MeterRequestDuration() gin.HandlerFunc
-	MeterRequestsInFlight() gin.HandlerFunc
-	Shutdown(ctx context.Context)
-}
-
 // Telemetry is a wrapper around the OpenTelemetry logger, meter, and tracer.
+//
+// gotel does not export an interface for Telemetry. Code that wants to switch
+// between Telemetry and [NoopTelemetry] should declare an interface with the
+// methods it uses: both types satisfy it.
 type Telemetry struct {
 	lp     *log.LoggerProvider
 	mp     *metric.MeterProvider
@@ -86,17 +74,40 @@ func (t *Telemetry) GetServiceName() string {
 	return t.cfg.ServiceName
 }
 
-// LogInfo logs a message at the info level.
+// LogInfo logs a message at the info level. The arguments are formatted like
+// fmt.Sprint: spaces are added between them when neither is a string.
 func (t *Telemetry) LogInfo(args ...any) {
 	t.log.Info(args...)
 }
 
-// LogErrorln logs a message and then calls os.Exit(1).
+// LogError logs a message at the error level. The arguments are formatted like
+// fmt.Sprint: spaces are added between them when neither is a string.
+func (t *Telemetry) LogError(args ...any) {
+	t.log.Error(args...)
+}
+
+// LogFatal logs a message at the fatal level and then calls os.Exit(1). The
+// arguments are formatted like fmt.Sprint: spaces are added between them when
+// neither is a string.
+func (t *Telemetry) LogFatal(args ...any) {
+	t.log.Fatal(args...)
+}
+
+// LogErrorln logs a message at the error level. The arguments are formatted
+// like fmt.Sprintln: spaces are always added between them.
+//
+// Deprecated: Use [Telemetry.LogError]. It formats the arguments like
+// fmt.Sprint, so add spaces to string arguments where needed.
 func (t *Telemetry) LogErrorln(args ...any) {
 	t.log.Errorln(args...)
 }
 
-// LogFatalln logs a message and then calls os.Exit(1).
+// LogFatalln logs a message at the fatal level and then calls os.Exit(1). The
+// arguments are formatted like fmt.Sprintln: spaces are always added between
+// them.
+//
+// Deprecated: Use [Telemetry.LogFatal]. It formats the arguments like
+// fmt.Sprint, so add spaces to string arguments where needed.
 func (t *Telemetry) LogFatalln(args ...any) {
 	t.log.Fatalln(args...)
 }

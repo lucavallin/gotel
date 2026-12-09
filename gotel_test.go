@@ -1,7 +1,14 @@
 package gotel_test
 
 import (
+	"bytes"
 	"context"
+	"encoding/json"
+	"errors"
+	"os"
+	"os/exec"
+	"regexp"
+	"strings"
 	"testing"
 
 	"github.com/lucavallin/gotel"
@@ -163,4 +170,110 @@ func TestTelemetry_TraceStart(t *testing.T) {
 	assert.NotNil(t, newCtx)
 	assert.NotNil(t, span)
 	span.End()
+}
+
+// childEnv is set in the environment of the test binaries started by
+// runInChild.
+const childEnv = "GOTEL_TEST_CHILD"
+
+// inChild reports whether this test binary was started by runInChild.
+func inChild() bool {
+	return os.Getenv(childEnv) == "1"
+}
+
+// runInChild runs the current test again in a child process, so that it can
+// call code that exits, and returns the child's stdout and exit code. The test
+// must check inChild to know which side it is on.
+func runInChild(t *testing.T) ([]byte, int) {
+	t.Helper()
+
+	pattern := strings.Split(t.Name(), "/")
+	for i, name := range pattern {
+		pattern[i] = "^" + regexp.QuoteMeta(name) + "$"
+	}
+
+	cmd := exec.CommandContext(t.Context(), os.Args[0], "-test.run="+strings.Join(pattern, "/")) //nolint:gosec // os.Args[0] is this test binary
+	cmd.Env = append(os.Environ(), childEnv+"=1")
+
+	out, err := cmd.Output()
+	if exitErr, ok := errors.AsType[*exec.ExitError](err); ok {
+		return out, exitErr.ExitCode()
+	}
+
+	require.NoError(t, err)
+
+	return out, 0
+}
+
+// logEntry is the part of a JSON log line written by Telemetry that tests check.
+type logEntry struct {
+	Level string `json:"level"`
+	Msg   string `json:"msg"`
+}
+
+// logEntries returns the JSON log lines in out, skipping any other output.
+func logEntries(out []byte) []logEntry {
+	var entries []logEntry
+
+	for line := range bytes.Lines(out) {
+		var entry logEntry
+		if err := json.Unmarshal(line, &entry); err == nil {
+			entries = append(entries, entry)
+		}
+	}
+
+	return entries
+}
+
+func TestTelemetry_Log(t *testing.T) {
+	tests := []struct {
+		name     string
+		log      func(telem *gotel.Telemetry)
+		want     logEntry
+		wantExit int
+	}{
+		{
+			name: "LogInfo",
+			log:  func(telem *gotel.Telemetry) { telem.LogInfo("msg", 1, 2) },
+			want: logEntry{Level: "info", Msg: "msg1 2"},
+		},
+		{
+			name: "LogError",
+			log:  func(telem *gotel.Telemetry) { telem.LogError("msg", 1, 2) },
+			want: logEntry{Level: "error", Msg: "msg1 2"},
+		},
+		{
+			name:     "LogFatal",
+			log:      func(telem *gotel.Telemetry) { telem.LogFatal("msg", 1, 2) },
+			want:     logEntry{Level: "fatal", Msg: "msg1 2"},
+			wantExit: 1,
+		},
+		{
+			name: "deprecated LogErrorln",
+			log:  func(telem *gotel.Telemetry) { telem.LogErrorln("msg", 1, 2) },
+			want: logEntry{Level: "error", Msg: "msg 1 2"},
+		},
+		{
+			name:     "deprecated LogFatalln",
+			log:      func(telem *gotel.Telemetry) { telem.LogFatalln("msg", 1, 2) },
+			want:     logEntry{Level: "fatal", Msg: "msg 1 2"},
+			wantExit: 1,
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			if inChild() {
+				telem, err := gotel.NewTelemetry(t.Context(), gotel.Config{ServiceName: "test-service"})
+				require.NoError(t, err)
+				tt.log(telem)
+
+				return
+			}
+
+			out, exitCode := runInChild(t)
+			assert.Equal(t, tt.wantExit, exitCode, "child output:\n%s", out)
+			assert.Equal(t, []logEntry{tt.want}, logEntries(out))
+		})
+	}
 }
