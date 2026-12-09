@@ -19,7 +19,9 @@ go get github.com/lucavallin/gotel
 
 ## Usage
 
-To use `gotel`, you need to create an instance `gotel.Telemetry` and use it to instrument your application. Here is an example:
+To use `gotel`, you need to create an instance `gotel.Telemetry` and use it to instrument your application. `gotel.NoopTelemetry` has the same methods and does nothing, so it can stand in for `gotel.Telemetry` when telemetry is disabled or fails to start.
+
+`gotel` does not export an interface for this. Declare one in your program with the methods you use, as in the example below: both `*gotel.Telemetry` and `*gotel.NoopTelemetry` satisfy it.
 
 ```go
 package main
@@ -32,6 +34,12 @@ import (
 	"github.com/lucavallin/gotel"
 )
 
+// telemetry lists the gotel methods this program uses.
+type telemetry interface {
+	LogInfo(args ...any)
+	Shutdown(ctx context.Context)
+}
+
 func main() {
 	ctx := context.Background()
 
@@ -42,7 +50,7 @@ func main() {
 	}
 
 	// Initialize telemetry. If the exporter fails, fallback to nop.
-	var telem gotel.TelemetryProvider
+	var telem telemetry
 	telem, err = gotel.NewTelemetry(ctx, telemConfig)
 	if err != nil {
 		fmt.Println("failed to create telemetry, falling back to no-op telemetry")
@@ -54,7 +62,9 @@ func main() {
 }
 ```
 
-`gotel` also provides middleware for `gin`, which can be used to instrument your web applications. Here is an example:
+`LogInfo`, `LogError`, and `LogFatal` log at the info, error, and fatal level, formatting their arguments like `fmt.Sprint`; `LogFatal` then calls `os.Exit(1)`. `LogErrorln` and `LogFatalln` are deprecated in favor of `LogError` and `LogFatal`. The deprecated methods format like `fmt.Sprintln`, which always puts spaces between arguments, so add spaces to string arguments when you switch: `LogErrorln("failed:", err)` becomes `LogError("failed: ", err)`.
+
+`gotel` also provides middleware for `gin`, which can be used to instrument your web applications. If you use your own interface as above, add the middleware methods to it (`LogRequest() gin.HandlerFunc`, `MeterRequestDuration() gin.HandlerFunc`, `MeterRequestsInFlight() gin.HandlerFunc`). Here is an example:
 
 ```go
 ...
