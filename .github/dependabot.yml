@@ -10,6 +10,6 @@ updates:
     schedule:
       interval: "monthly"
   - package-ecosystem: "github-actions" # See documentation for possible values
-    directory: "./workflows" # Location of package manifests
+    directory: "/" # Location of package manifests
     schedule:
       interval: "monthly"

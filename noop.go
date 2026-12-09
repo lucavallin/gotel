@@ -23,13 +23,13 @@ func NewNoopTelemetry(cfg Config) (*NoopTelemetry, error) {
 func (t *NoopTelemetry) GetServiceName() string { return t.serviceName }
 
 // LogInfo logs nothing.
-func (t *NoopTelemetry) LogInfo(args ...interface{}) {}
+func (t *NoopTelemetry) LogInfo(args ...any) {}
 
 // LogErrorln logs nothing.
-func (t *NoopTelemetry) LogErrorln(args ...interface{}) {}
+func (t *NoopTelemetry) LogErrorln(args ...any) {}
 
 // LogFatalln logs nothing, then exits.
-func (t *NoopTelemetry) LogFatalln(args ...interface{}) {
+func (t *NoopTelemetry) LogFatalln(args ...any) {
 	os.Exit(1)
 }
 

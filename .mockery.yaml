@@ -7,8 +7,13 @@ packages:
       all: true
       recursive: true
       with-expecter: true
+  # Not recursive: "go.opentelemetry.io/otel/metric/..." also matches the
+  # separate go.opentelemetry.io/otel/metric/x module, which fails to load.
   go.opentelemetry.io/otel/metric:
     config:
       all: true
-      recursive: true
+      with-expecter: true
+  go.opentelemetry.io/otel/metric/embedded:
+    config:
+      all: true
       with-expecter: true

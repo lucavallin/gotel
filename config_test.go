@@ -20,7 +20,7 @@ func TestNewConfigFromEnv(t *testing.T) {
 			name:    "success with default values",
 			envVars: map[string]string{},
 			want: gotel.Config{
-				ServiceName:    "test-service",
+				ServiceName:    "gotel",
 				ServiceVersion: "0.0.1",
 				Enabled:        true,
 			},
@@ -49,7 +49,7 @@ func TestNewConfigFromEnv(t *testing.T) {
 
 			// Set environment variables for test
 			for k, v := range tt.envVars {
-				os.Setenv(k, v)
+				t.Setenv(k, v)
 			}
 
 			// Run test
