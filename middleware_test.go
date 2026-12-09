@@ -32,7 +32,7 @@ func TestTelemetry_LogRequest(t *testing.T) {
 
 		// Create and execute request
 		w := httptest.NewRecorder()
-		req := httptest.NewRequest(http.MethodGet, "/test", nil)
+		req := httptest.NewRequestWithContext(context.Background(), http.MethodGet, "/test", nil)
 		r.ServeHTTP(w, req)
 
 		assert.Equal(t, http.StatusOK, w.Code)
@@ -60,7 +60,7 @@ func TestTelemetry_MeterRequestDuration(t *testing.T) {
 
 		// Create and execute request
 		w := httptest.NewRecorder()
-		req := httptest.NewRequest(http.MethodGet, "/test", nil)
+		req := httptest.NewRequestWithContext(context.Background(), http.MethodGet, "/test", nil)
 		r.ServeHTTP(w, req)
 
 		assert.Equal(t, http.StatusOK, w.Code)
@@ -89,7 +89,7 @@ func TestTelemetry_MeterRequestsInFlight(t *testing.T) {
 
 		// Create and execute request
 		w := httptest.NewRecorder()
-		req := httptest.NewRequest(http.MethodGet, "/test", nil)
+		req := httptest.NewRequestWithContext(context.Background(), http.MethodGet, "/test", nil)
 		r.ServeHTTP(w, req)
 
 		assert.Equal(t, http.StatusOK, w.Code)
@@ -117,7 +117,7 @@ func TestTelemetry_MeterRequestsInFlight(t *testing.T) {
 		// Execute two concurrent requests
 		for range [2]int{} {
 			w := httptest.NewRecorder()
-			req := httptest.NewRequest(http.MethodGet, "/test", nil)
+			req := httptest.NewRequestWithContext(context.Background(), http.MethodGet, "/test", nil)
 			r.ServeHTTP(w, req)
 			assert.Equal(t, http.StatusOK, w.Code)
 		}

@@ -40,7 +40,7 @@ gen-mocks:
 # Install dependencies
 [script]
 deps:
-	go install github.com/vektra/mockery/v2@v2.50.0
+	go install github.com/vektra/mockery/v2@v2.53.8
 	go install github.com/mfridman/tparse@latest
-	curl -sSfL https://raw.githubusercontent.com/golangci/golangci-lint/master/install.sh | sh -s -- -b "$(go env GOPATH)"/bin v1.61.0
+	go install github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.15.0
 	go mod download -x

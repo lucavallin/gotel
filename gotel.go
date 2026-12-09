@@ -19,9 +19,9 @@ import (
 // TelemetryProvider is an interface for the telemetry provider.
 type TelemetryProvider interface {
 	GetServiceName() string
-	LogInfo(args ...interface{})
-	LogErrorln(args ...interface{})
-	LogFatalln(args ...interface{})
+	LogInfo(args ...any)
+	LogErrorln(args ...any)
+	LogFatalln(args ...any)
 	MeterInt64Histogram(metric Metric) (otelmetric.Int64Histogram, error)
 	MeterInt64UpDownCounter(metric Metric) (otelmetric.Int64UpDownCounter, error)
 	TraceStart(ctx context.Context, name string) (context.Context, oteltrace.Span)
@@ -87,17 +87,17 @@ func (t *Telemetry) GetServiceName() string {
 }
 
 // LogInfo logs a message at the info level.
-func (t *Telemetry) LogInfo(args ...interface{}) {
+func (t *Telemetry) LogInfo(args ...any) {
 	t.log.Info(args...)
 }
 
 // LogErrorln logs a message and then calls os.Exit(1).
-func (t *Telemetry) LogErrorln(args ...interface{}) {
+func (t *Telemetry) LogErrorln(args ...any) {
 	t.log.Errorln(args...)
 }
 
 // LogFatalln logs a message and then calls os.Exit(1).
-func (t *Telemetry) LogFatalln(args ...interface{}) {
+func (t *Telemetry) LogFatalln(args ...any) {
 	t.log.Fatalln(args...)
 }
 
